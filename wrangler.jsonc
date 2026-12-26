@@ -1,0 +1,20 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "eateme-bakers",
+  "compatibility_date": "2025-09-02",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "main": "@tanstack/react-start/server-entry",
+  "observability": {
+    "enabled": true
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "eateme-bakers-db",
+      "database_id": "cd1a19cc-1490-4da6-81dd-955cab35a750",
+      "migrations_dir": "migrations"
+    }
+  ]
+}

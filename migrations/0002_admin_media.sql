@@ -1,0 +1,1 @@
+CREATE TABLE IF NOT EXISTS bakery_media (id TEXT PRIMARY KEY, actor_id TEXT NOT NULL, storage_key TEXT NOT NULL, url TEXT NOT NULL, created_at TEXT NOT NULL); CREATE INDEX IF NOT EXISTS bakery_media_actor_idx ON bakery_media(actor_id);
