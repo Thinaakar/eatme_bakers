@@ -27,13 +27,15 @@ export interface StripeRequestOptions {
   method?: 'GET' | 'POST' | 'DELETE'
   /** Stripe form fields, including bracket notation such as line_items[0][price]. */
   params?: Readonly<Record<string, string>> | URLSearchParams
-  /** Required for every mutation. Reuse the persisted key and identical parameters on recovery. */
+  /** Required for every mutation except a link to Stripe's billing page. Reuse the persisted key and identical parameters on recovery. */
   idempotencyKey?: string
   /** Bounds headers AND response body, defaults to 15 seconds, maximum 60 seconds. */
   timeoutMs?: number
 }
 
 const MAX_BODY_BYTES = 1024 * 1024
+/** Where a customer changes their card, sees invoices or cancels. A POST here only makes a link to it. */
+const BILLING_PAGE = '/v1/billing_portal/sessions'
 
 /** Fixed Stripe origin, bounded I/O, no SDK/Node dependency, and no automatic retries. */
 export async function stripeRequest<T = unknown>(path: string, options: StripeRequestOptions = {}): Promise<T> {
@@ -49,13 +51,16 @@ export async function stripeRequest<T = unknown>(path: string, options: StripeRe
   if (!Number.isFinite(timeoutMs) || timeoutMs <= 0 || timeoutMs > 60_000) {
     throw new StripeRequestError('invalid_request', 'not_sent', 'Stripe timeout must be greater than zero and at most 60000 ms.')
   }
-  if (mutation && (!options.idempotencyKey || !/^[\x21-\x7e]{1,255}$/.test(options.idempotencyKey))) {
+  // A link to the billing page changes nothing and every visit needs a new one, so a key the app left out is made here.
+  // Anything else needs the app's own: a new key on a retry could charge, refund or cancel twice.
+  const idempotencyKey = options.idempotencyKey ?? (method === 'POST' && path === BILLING_PAGE ? crypto.randomUUID() : undefined)
+  if (mutation && (!idempotencyKey || !/^[\x21-\x7e]{1,255}$/.test(idempotencyKey))) {
     throw new StripeRequestError('invalid_request', 'not_sent', 'Persist and supply a valid idempotency key before a Stripe mutation.')
   }
   const params = new URLSearchParams(options.params)
   const headers: Record<string, string> = { authorization: `Bearer ${secret}` }
   if (mutation) {
-    headers['idempotency-key'] = options.idempotencyKey!
+    headers['idempotency-key'] = idempotencyKey!
     headers['content-type'] = 'application/x-www-form-urlencoded'
   }
   const outcome = mutation ? 'unknown' : 'read_only'

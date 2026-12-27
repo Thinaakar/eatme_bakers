@@ -185,6 +185,13 @@ session first; if creation returned no ID, recover using the same persisted key 
 key is still within Stripe's retention window. Keys may be pruned after 24 hours; older uncertain attempts need
 provider reconciliation rather than blind replay. The helpers do not retry automatically.
 
+To let customers change their card, see invoices or cancel, open Stripe's billing page. In a server function, call
+`stripeRequest<{ url: string }>('/v1/billing_portal/sessions', { method: 'POST', params: { customer, return_url } })`
+with the `customer` saved for the signed-in account, never one sent by the browser. Ask for a new link on every press
+and do not store it: this is the only change that needs no `idempotencyKey`. In the browser `useAction` fits; pass the
+`url` to `handoffCheckout(url)` and render the `link` it returns. The owner must first save their customer portal
+settings in Stripe, or Stripe refuses the request.
+
 Reconcile on the billing page's loader, before Resume, after returning from Stripe and when the pending page regains
 focus. An expired result has no Resume URL. Only a provider-confirmed expired session has `canStartNewAttempt: true`;
 elapsed local time alone must not authorize a replacement. Show `processing` while Stripe reports complete/unpaid
