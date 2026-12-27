@@ -41,7 +41,7 @@ export function GoldParticles({ anim, quality }: Props) {
       <bufferGeometry>
         <bufferAttribute attach="attributes-position" args={[positions, 3]} />
       </bufferGeometry>
-      <pointsMaterial color="#C4A477" size={quality.mobile ? 0.018 : 0.014} transparent opacity={0.22} depthWrite={false} sizeAttenuation />
+      <pointsMaterial color="#FFF7F2" size={quality.mobile ? 0.02 : 0.016} transparent opacity={0.38} depthWrite={false} sizeAttenuation />
     </points>
   )
 }

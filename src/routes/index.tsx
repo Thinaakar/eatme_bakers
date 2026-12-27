@@ -3,6 +3,7 @@ import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import { useStore, ProductCard } from '@/components/storefront'
 import { HeroCakeExperience } from '@/components/hero/HeroCakeExperience'
 import { CakeCollection } from '@/components/CakeCollection'
+import { CollectionCardContent } from '@/components/CollectionCards'
 import { money } from '@/lib/bakery'
 
 export const Route = createFileRoute('/')({ component: Home })
@@ -14,19 +15,13 @@ function Home() {
     <HeroCakeExperience />
     <nav className="collection-cards" aria-label="Shop the collection">
       <Link to="/menu" search={{ kind: 'cakes' }} className="collection-card">
-        <strong>DEFAULT CAKES</strong>
-        <span className="collection-card-note">Signature layers, ready to order</span>
-        <ArrowUpRight size={16} />
+        <CollectionCardContent itemKey="cakes" />
       </Link>
       <Link to="/custom-cakes" className="collection-card">
-        <strong>CUSTOMIZED CAKES</strong>
-        <span className="collection-card-note">Designed around your occasion</span>
-        <ArrowUpRight size={16} />
+        <CollectionCardContent itemKey="custom" />
       </Link>
       <Link to="/menu" search={{ kind: 'snacks' }} className="collection-card">
-        <strong>SNACKS</strong>
-        <span className="collection-card-note">Little indulgences for every day</span>
-        <ArrowUpRight size={16} />
+        <CollectionCardContent itemKey="snacks" />
       </Link>
     </nav>
     <CakeCollection />

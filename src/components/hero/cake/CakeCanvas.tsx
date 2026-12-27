@@ -68,9 +68,9 @@ export default function CakeCanvas({ quality, progress, interaction, onFinale, o
         camera={{ position: [0.18, 1.28, 6.7], fov: 30, near: 0.1, far: 40 }}
         gl={{ antialias: !quality.lowPower, alpha: false, powerPreference: 'high-performance' }}
         onCreated={({ gl }) => {
-          gl.setClearColor('#F8F3EA')
+          gl.setClearColor('#DFA8B9')
           gl.toneMapping = THREE.ACESFilmicToneMapping
-          gl.toneMappingExposure = 0.9
+          gl.toneMappingExposure = 1.0
           gl.outputColorSpace = THREE.SRGBColorSpace
           gl.shadowMap.type = THREE.PCFSoftShadowMap
           onReady()
