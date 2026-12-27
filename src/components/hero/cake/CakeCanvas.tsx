@@ -1,5 +1,5 @@
 import { Canvas } from '@react-three/fiber'
-import { Suspense, useEffect, useRef, useState } from 'react'
+import { Suspense, useRef } from 'react'
 import * as THREE from 'three'
 import { CakeScene } from './CakeScene'
 import type { CakeQuality } from './quality'
@@ -13,33 +13,15 @@ type Props = {
 }
 
 export default function CakeCanvas({ quality, replayToken, onChapter, onComplete, onReady }: Props) {
-  const wrapRef = useRef<HTMLDivElement>(null)
   const dragging = useRef(false)
   const dragOffset = useRef(0)
   const startX = useRef(0)
   const startOffset = useRef(0)
-  const [active, setActive] = useState(true)
-
-  useEffect(() => {
-    const el = wrapRef.current
-    if (!el) return
-    const io = new IntersectionObserver(
-      ([entry]) => setActive(Boolean(entry?.isIntersecting) && document.visibilityState === 'visible'),
-      { threshold: 0.05 },
-    )
-    io.observe(el)
-    const onVis = () => setActive(document.visibilityState === 'visible')
-    document.addEventListener('visibilitychange', onVis)
-    return () => {
-      io.disconnect()
-      document.removeEventListener('visibilitychange', onVis)
-    }
-  }, [])
 
   return (
     <div
-      ref={wrapRef}
       className="hero-cinema-canvas"
+      style={{ width: '100%', height: '100%', minHeight: 360 }}
       onPointerDown={(e) => {
         dragging.current = true
         startX.current = e.clientX
@@ -54,14 +36,21 @@ export default function CakeCanvas({ quality, replayToken, onChapter, onComplete
       onPointerCancel={() => { dragging.current = false }}
     >
       <Canvas
+        style={{ width: '100%', height: '100%', display: 'block' }}
         dpr={quality.dpr}
         shadows={quality.shadows}
-        frameloop={active ? 'always' : 'never'}
+        frameloop="always"
+        camera={{
+          position: [quality.mobile ? 0 : 0.3, quality.mobile ? 2.4 : 2.25, quality.mobile ? 8.2 : 6.45],
+          fov: 32,
+          near: 0.1,
+          far: 40,
+        }}
         gl={{ antialias: !quality.lowPower, alpha: false, powerPreference: 'high-performance' }}
         onCreated={({ gl }) => {
           gl.setClearColor('#FCE8ED')
           gl.toneMapping = THREE.ACESFilmicToneMapping
-          gl.toneMappingExposure = 1.05
+          gl.toneMappingExposure = 0.92
           gl.outputColorSpace = THREE.SRGBColorSpace
           gl.shadowMap.type = THREE.PCFSoftShadowMap
           onReady()

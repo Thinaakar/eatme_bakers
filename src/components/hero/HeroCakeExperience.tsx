@@ -71,7 +71,7 @@ export function HeroCakeExperience() {
   return (
     <section
       className={`hero-cinema ${complete ? 'is-finale' : 'is-playing'}`}
-      aria-label="Cute 3D white and pink strawberry cake"
+      aria-label="Cute 3D white and rose cherry cake"
     >
       <p className="hero-cinema-ghost" aria-hidden="true">CAKE</p>
       <div className="hero-cinema-stage">
@@ -88,7 +88,7 @@ export function HeroCakeExperience() {
           <div className="hero-cinema-fallback">
             <img
               src={s.heroImage}
-              alt="White and pink strawberry cake"
+              alt="White and pink cherry cake"
               width={900}
               height={900}
               fetchPriority="high"
