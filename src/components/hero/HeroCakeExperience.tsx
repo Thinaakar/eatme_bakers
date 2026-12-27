@@ -8,8 +8,6 @@ import { useStore } from '@/components/storefront'
 import type { CakeInteraction } from './cake/CakeScene'
 import { canUseWebGL, detectCakeQuality, type CakeQuality } from './cake/quality'
 
-gsap.registerPlugin(ScrollTrigger)
-
 type CanvasProps = {
   quality: CakeQuality
   progress: { current: number }
@@ -43,18 +41,20 @@ export function HeroCakeExperience() {
       return
     }
     let cancelled = false
-    import('./cake/CakeCanvas')
-      .then((mod) => {
-        if (!cancelled) setCanvasView(() => mod.default)
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setFailed(true)
-          setFinale(true)
-          setReady(true)
-          progress.current = 1
-        }
-      })
+    if (!import.meta.env.SSR) {
+      import('./cake/CakeCanvas')
+        .then((mod) => {
+          if (!cancelled) setCanvasView(() => mod.default)
+        })
+        .catch(() => {
+          if (!cancelled) {
+            setFailed(true)
+            setFinale(true)
+            setReady(true)
+            progress.current = 1
+          }
+        })
+    }
     return () => {
       cancelled = true
     }
@@ -65,6 +65,7 @@ export function HeroCakeExperience() {
 
   useEffect(() => {
     if (!mounted || !quality || quality.reducedMotion || failed || !heroRef.current) return
+    gsap.registerPlugin(ScrollTrigger)
     const trigger = ScrollTrigger.create({
       trigger: heroRef.current,
       start: () => {

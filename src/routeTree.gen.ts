@@ -26,7 +26,6 @@ import { Route as AdminEnquiriesRouteImport } from './routes/admin.enquiries'
 import { Route as AdminGalleryRouteImport } from './routes/admin.gallery'
 import { Route as AdminProductsRouteImport } from './routes/admin.products'
 import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
-import { Route as ApiTranscribeMenusRouteImport } from './routes/api/transcribe-menus'
 import { Route as ProductSlugRouteImport } from './routes/product.$slug'
 import { Route as ApiAdminReferenceIdRouteImport } from './routes/api/admin-reference.$id'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth.$'
@@ -117,11 +116,6 @@ const AdminSettingsRoute = AdminSettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => AdminRoute,
 } as any)
-const ApiTranscribeMenusRoute = ApiTranscribeMenusRouteImport.update({
-  id: '/api/transcribe-menus',
-  path: '/api/transcribe-menus',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ProductSlugRoute = ProductSlugRouteImport.update({
   id: '/product/$slug',
   path: '/product/$slug',
@@ -160,7 +154,6 @@ export interface FileRoutesByFullPath {
   '/admin/gallery': typeof AdminGalleryRoute
   '/admin/products': typeof AdminProductsRoute
   '/admin/settings': typeof AdminSettingsRoute
-  '/api/transcribe-menus': typeof ApiTranscribeMenusRoute
   '/product/$slug': typeof ProductSlugRoute
   '/admin/': typeof AdminIndexRoute
   '/api/admin-reference/$id': typeof ApiAdminReferenceIdRoute
@@ -183,7 +176,6 @@ export interface FileRoutesByTo {
   '/admin/gallery': typeof AdminGalleryRoute
   '/admin/products': typeof AdminProductsRoute
   '/admin/settings': typeof AdminSettingsRoute
-  '/api/transcribe-menus': typeof ApiTranscribeMenusRoute
   '/product/$slug': typeof ProductSlugRoute
   '/admin': typeof AdminIndexRoute
   '/api/admin-reference/$id': typeof ApiAdminReferenceIdRoute
@@ -208,7 +200,6 @@ export interface FileRoutesById {
   '/admin/gallery': typeof AdminGalleryRoute
   '/admin/products': typeof AdminProductsRoute
   '/admin/settings': typeof AdminSettingsRoute
-  '/api/transcribe-menus': typeof ApiTranscribeMenusRoute
   '/product/$slug': typeof ProductSlugRoute
   '/admin/': typeof AdminIndexRoute
   '/api/admin-reference/$id': typeof ApiAdminReferenceIdRoute
@@ -234,7 +225,6 @@ export interface FileRouteTypes {
     | '/admin/gallery'
     | '/admin/products'
     | '/admin/settings'
-    | '/api/transcribe-menus'
     | '/product/$slug'
     | '/admin/'
     | '/api/admin-reference/$id'
@@ -257,7 +247,6 @@ export interface FileRouteTypes {
     | '/admin/gallery'
     | '/admin/products'
     | '/admin/settings'
-    | '/api/transcribe-menus'
     | '/product/$slug'
     | '/admin'
     | '/api/admin-reference/$id'
@@ -281,7 +270,6 @@ export interface FileRouteTypes {
     | '/admin/gallery'
     | '/admin/products'
     | '/admin/settings'
-    | '/api/transcribe-menus'
     | '/product/$slug'
     | '/admin/'
     | '/api/admin-reference/$id'
@@ -300,7 +288,6 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
-  ApiTranscribeMenusRoute: typeof ApiTranscribeMenusRoute
   ProductSlugRoute: typeof ProductSlugRoute
   ApiAdminReferenceIdRoute: typeof ApiAdminReferenceIdRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
@@ -428,13 +415,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminSettingsRouteImport
       parentRoute: typeof AdminRoute
     }
-    '/api/transcribe-menus': {
-      id: '/api/transcribe-menus'
-      path: '/api/transcribe-menus'
-      fullPath: '/api/transcribe-menus'
-      preLoaderRoute: typeof ApiTranscribeMenusRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/product/$slug': {
       id: '/product/$slug'
       path: '/product/$slug'
@@ -499,7 +479,6 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
-  ApiTranscribeMenusRoute: ApiTranscribeMenusRoute,
   ProductSlugRoute: ProductSlugRoute,
   ApiAdminReferenceIdRoute: ApiAdminReferenceIdRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
