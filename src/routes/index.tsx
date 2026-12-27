@@ -1,6 +1,8 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
-import { ArrowDown, ArrowRight, ArrowUpRight, Sparkle } from 'lucide-react'
+import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import { useStore, ProductCard } from '@/components/storefront'
+import { HeroCakeExperience } from '@/components/hero/HeroCakeExperience'
+import { CakeCollection } from '@/components/CakeCollection'
 import { money } from '@/lib/bakery'
 
 export const Route = createFileRoute('/')({ component: Home })
@@ -9,12 +11,25 @@ function Home() {
   const featured = products.filter(p => p.featured).slice(0, 3)
   const favourites = products.filter(p => p.bestseller || p.seasonal).slice(0, 4)
   return <main>
-    <section className="hero">
-      <div className="hero-copy"><div className="eyebrow hero-eyebrow"><span className="small-rule"/>{s.heroEyebrow}</div><h1>{s.heroTitle.split('\n').map((line, i) => <span key={i} className={i === 1 ? 'hero-italic' : ''}>{line}</span>)}</h1><p className="hero-description">{s.heroDescription}</p><div className="hero-ctas"><Link to="/menu" className="button">EXPLORE OUR COLLECTION <ArrowUpRight size={16}/></Link><Link to="/custom-cakes" className="understated-link">Made just for you <ArrowRight size={16}/></Link></div><div className="hero-note"><span className="tiny-star">✳</span><span className="whitespace-pre-line">{s.heroNote}</span></div></div>
-      <div className="hero-visual"><span className="hero-wordmark" aria-hidden="true">a little magic.</span><div className="hero-image-wrap"><img src={s.heroImage} alt="White Forest cake with fresh strawberries, delicate whipped cream and white chocolate curls" fetchPriority="high" width={800} height={800}/></div><div className="hero-seal"><Sparkle size={19} strokeWidth={1}/><span>LAYERS OF LOVE<br/>A TASTE OF JOY</span><span className="seal-year">EATEME BAKERS</span></div><div className="hero-caption"><span>{s.heroCaption}</span><span>01 — OUR SWEETEST STORY</span></div></div>
-      <div className="hero-bottom"><Link to="/" hash="collection" className="scroll-note"><ArrowDown size={14}/> SCROLL TO SAVOUR</Link><span>CELEBRATIONS, MADE EXTRAORDINARY.</span><span className="hero-bottom-no">01 / 03</span></div>
-    </section>
-    <div className="brand-ribbon" aria-label="Our philosophy"><span>CRAFTED WITH CARE</span><i>✳</i><span>BAKED WITH LOVE</span><i>✳</i><span>MADE TO BE REMEMBERED</span><i>✳</i><span className="hidden sm:inline">A LITTLE EVERYDAY MAGIC</span></div>
+    <HeroCakeExperience />
+    <nav className="collection-cards" aria-label="Shop the collection">
+      <Link to="/menu" search={{ kind: 'cakes' }} className="collection-card">
+        <strong>DEFAULT CAKES</strong>
+        <span className="collection-card-note">Signature layers, ready to order</span>
+        <ArrowUpRight size={16} />
+      </Link>
+      <Link to="/custom-cakes" className="collection-card">
+        <strong>CUSTOMIZED CAKES</strong>
+        <span className="collection-card-note">Designed around your occasion</span>
+        <ArrowUpRight size={16} />
+      </Link>
+      <Link to="/menu" search={{ kind: 'snacks' }} className="collection-card">
+        <strong>SNACKS</strong>
+        <span className="collection-card-note">Little indulgences for every day</span>
+        <ArrowUpRight size={16} />
+      </Link>
+    </nav>
+    <CakeCollection />
     <section className="intro-section section-pad"><div className="intro-picture"><img src={s.introImage} alt="A slice of strawberry cream cake and fresh pastries on an ivory patisserie table" loading="lazy"/><span className="picture-footnote">SWEET THINGS. BEAUTIFUL MEMORIES.</span></div><div className="intro-copy"><span className="eyebrow">{s.introEyebrow}</span><h2 className="editorial-heading">{s.introTitle}</h2><p className="body-copy">{s.introText}</p><Link to="/" hash="our-story" className="text-link mt-7">A LITTLE ABOUT US <ArrowRight size={15}/></Link><span className="intro-signature">{s.introSignature}</span></div></section>
     <section className="collection-section section-pad" id="collection"><div className="section-heading"><div><span className="eyebrow">{s.collectionEyebrow}</span><h2>{s.collectionTitle}</h2><p>{s.collectionText}</p></div><Link to="/menu" className="text-link">VIEW THE FULL MENU <ArrowUpRight size={16}/></Link></div><div className="product-grid">{featured.map((product, i) => <ProductCard key={product.id} product={product} index={i}/>)}</div><p className="sample-note">{s.collectionNote}</p></section>
     <section className="custom-feature"><div className="custom-copy"><span className="eyebrow">{s.customEyebrow}</span><h2 className="editorial-heading">{s.customTitle}</h2><p className="body-copy">{s.customText}</p><Link to="/custom-cakes" className="button mt-8">CREATE YOUR DREAM CAKE <ArrowUpRight size={16}/></Link><div className="custom-footnote"><span>YOUR OCCASION.</span><span>YOUR STORY.</span><span>YOUR CAKE.</span></div></div><div className="custom-picture"><img src={s.customImage} alt="An ivory tiered wedding cake with delicate fresh floral decoration, design inspiration" loading="lazy"/><span className="image-label">{s.customImageCaption}</span></div></section>

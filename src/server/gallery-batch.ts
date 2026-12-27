@@ -6,7 +6,7 @@ import { gallery, categories, changes } from '@/db/schema'
 import { eq } from 'drizzle-orm'
 import { bulkGallerySchema, galleryFileError } from '@/lib/bakery'
 import { validateInput } from '@/lib/monstarx/validation'
-export const uploadGallerySet = createServerFn({ method: 'POST' }).inputValidator((data: unknown) => data).handler(async ({ data }) => {
+export const uploadGallerySet = createServerFn({ method: 'POST' }).validator((data: unknown) => data).handler(async ({ data }) => {
   const identity = await requireBakeryAdmin()
   if (!(data instanceof FormData)) return { error: 'Choose the images to upload.' }
   let input: unknown

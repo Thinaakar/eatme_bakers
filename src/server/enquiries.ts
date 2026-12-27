@@ -7,7 +7,7 @@ import { validateInput } from '@/lib/monstarx/validation'
 import { storage } from '@/lib/storage'
 import { readSettings } from '@/lib/bakery.server'
 
-export const sendEnquiry = createServerFn({ method: 'POST' }).inputValidator((data: unknown) => { if (!(data instanceof FormData)) throw new Error('Please use the enquiry form.'); return data }).handler(async ({ data }) => {
+export const sendEnquiry = createServerFn({ method: 'POST' }).validator((data: unknown) => { if (!(data instanceof FormData)) throw new Error('Please use the enquiry form.'); return data }).handler(async ({ data }) => {
   let input: unknown
   try { input = JSON.parse(String(data.get('details') ?? '{}')) } catch { return { error: 'Please check your enquiry details.' } }
   const checked = validateInput(enquirySchema, input)
@@ -37,7 +37,7 @@ export const sendEnquiry = createServerFn({ method: 'POST' }).inputValidator((da
   const saved = await db.select({ id: enquiries.id }).from(enquiries).where(eq(enquiries.requestToken, checked.data.requestToken)).get()
   return { id: saved?.id ?? id }
 })
-export const checkEnquiry = createServerFn({ method: 'GET' }).inputValidator((data: { token: string }) => data).handler(async ({ data }) => {
+export const checkEnquiry = createServerFn({ method: 'GET' }).validator((data: { token: string }) => data).handler(async ({ data }) => {
   if (!/^[a-f0-9-]{36}$/i.test(data.token)) return { saved: false }
   const db = await getDb()
   const saved = await db.select({ id: enquiries.id }).from(enquiries).where(eq(enquiries.requestToken, data.token)).get()

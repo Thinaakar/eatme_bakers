@@ -7,15 +7,15 @@ import type { SeoConfig } from '@/lib/monstarx/seo'
 
 export const seo: SeoConfig = {
   "siteUrl": "",
-  "siteName": "PROJECT EATME BAKERS",
-  "defaultTitle": "EATEME Bakers — The Art of Sweet Perfection",
-  "titleTemplate": "%s · EATEME Bakers",
-  "defaultDescription": "Discover thoughtfully crafted celebration cakes, custom cake inspiration and little bakery indulgences. Every layer tells a story at EATEME Bakers.",
+  "siteName": "EATME BAKERS",
+  "defaultTitle": "EATME BAKERS — CAKE STUDIO & RESTO CAFE",
+  "titleTemplate": "%s · EATME BAKERS",
+  "defaultDescription": "Discover thoughtfully crafted celebration cakes, custom cake inspiration and cafe favourites at EATME BAKERS, Cake Studio & Resto Cafe.",
   "keywords": [],
   "locale": "en",
   "themeColor": "",
   "image": "https://files.monstarx.app/oka9p50oyh/public/images/white-forest-hero.webp",
-  "imageAlt": "Signature White Forest cake with fresh strawberries and white chocolate curls, EATEME Bakers",
+  "imageAlt": "Signature White Forest cake with fresh strawberries and white chocolate curls, EATME BAKERS",
   "twitterSite": "",
   "twitterCard": "summary_large_image",
   "indexable": false,
@@ -51,7 +51,7 @@ export const seo: SeoConfig = {
     "notes": ""
   },
   "organization": {
-    "name": "PROJECT EATME BAKERS",
+    "name": "EATME BAKERS",
     "type": "Organization",
     "logo": null,
     "sameAs": [],
@@ -69,9 +69,9 @@ export const seo: SeoConfig = {
   "pages": [
     {
       "path": "/",
-      "title": "EATEME Bakers — Every Layer Tells a Story",
-      "description": "Extraordinary cakes, thoughtful details and a little magic in every moment. Explore the signature EATEME collection.",
-      "summary": "EATEME Bakers presents signature cakes, snacks and custom cake design enquiries. Sample collection and prices are illustrative."
+      "title": "EATME BAKERS — Every Layer Tells a Story",
+      "description": "Extraordinary cakes, thoughtful details and a little magic in every moment. Explore the signature EATME BAKERS collection.",
+      "summary": "EATME BAKERS presents signature cakes, snacks and custom cake design enquiries. Sample collection and prices are illustrative."
     },
     {
       "path": "/admin",
@@ -110,13 +110,13 @@ export const seo: SeoConfig = {
     },
     {
       "path": "/contact",
-      "title": "Contact EATEME Bakers",
+      "title": "Contact EATME BAKERS",
       "description": "Start a sweet conversation about your next celebration, custom cake or bakery order."
     },
     {
       "path": "/custom-cakes",
       "title": "Customized Cakes & Design Inspiration",
-      "description": "Discover custom cake inspiration and share your occasion, design ideas and reference image with EATEME Bakers."
+      "description": "Discover custom cake inspiration and share your occasion, design ideas and reference image with EATME BAKERS."
     },
     {
       "path": "/llms.txt"
@@ -129,12 +129,12 @@ export const seo: SeoConfig = {
     {
       "path": "/menu",
       "title": "Our Cake & Snacks Collection",
-      "description": "Explore EATEME cakes and bakery snacks. Choose your cake weight, discover flavours and build your order enquiry."
+      "description": "Explore EATME BAKERS cakes and bakery snacks. Choose your cake weight, discover flavours and build your order enquiry."
     },
     {
       "path": "/product/$slug",
       "title": "A Creation to Remember",
-      "description": "Explore the flavours, available weights and prices of this EATEME creation."
+      "description": "Explore the flavours, available weights and prices of this EATME BAKERS creation."
     },
     {
       "path": "/reset-password",

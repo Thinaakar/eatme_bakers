@@ -24,7 +24,7 @@ export const getAdminData = createServerFn({ method: 'GET' }).handler(async () =
   ])
   return { products: items, categories: groups, gallery: images, settings: config, changes: recent, enquiries: requests }
 })
-export const saveProduct = createServerFn({ method: 'POST' }).inputValidator((data: { value: unknown; create: boolean }) => data).handler(async ({ data }) => {
+export const saveProduct = createServerFn({ method: 'POST' }).validator((data: { value: unknown; create: boolean }) => data).handler(async ({ data }) => {
   const identity = await requireBakeryAdmin()
   const checked = validateInput(productSchema.extend({ id: z.string().min(1).max(150) }), data.value)
   if (!checked.ok) return { error: checked.error }
@@ -43,7 +43,7 @@ export const saveProduct = createServerFn({ method: 'POST' }).inputValidator((da
   try { await db.insert(changes).values({ id: crypto.randomUUID(), actorId: identity.id, description: `${data.create ? 'Added' : 'Updated'} creation: ${value.name}`, createdAt: new Date().toISOString() }) } catch (error) { console.error('Activity log unavailable', error); warning = 'The creation was saved, but the activity log could not be updated.' }
   return { saved: true, warning }
 })
-export const saveCategory = createServerFn({ method: 'POST' }).inputValidator((data: { value: unknown; create: boolean }) => data).handler(async ({ data }) => {
+export const saveCategory = createServerFn({ method: 'POST' }).validator((data: { value: unknown; create: boolean }) => data).handler(async ({ data }) => {
   const identity = await requireBakeryAdmin()
   const checked = validateInput(categorySchema.extend({ id: z.string().min(1).max(150) }), data.value)
   if (!checked.ok) return { error: checked.error }
@@ -60,7 +60,7 @@ export const saveCategory = createServerFn({ method: 'POST' }).inputValidator((d
   try { await db.insert(changes).values({ id: crypto.randomUUID(), actorId: identity.id, description: `${data.create ? 'Added' : 'Updated'} category: ${value.name}`, createdAt: new Date().toISOString() }) } catch (error) { console.error('Activity log unavailable', error) }
   return { saved: true }
 })
-export const deleteAdminRecord = createServerFn({ method: 'POST' }).inputValidator((data: { id: string; kind: 'product' | 'category' | 'gallery' }) => data).handler(async ({ data }) => {
+export const deleteAdminRecord = createServerFn({ method: 'POST' }).validator((data: { id: string; kind: 'product' | 'category' | 'gallery' }) => data).handler(async ({ data }) => {
   const identity = await requireBakeryAdmin()
   const checked = validateInput(z.object({ id: z.string().min(1).max(150), kind: z.enum(['product','category','gallery']) }), data)
   if (!checked.ok) return { error: checked.error }
@@ -78,7 +78,7 @@ export const deleteAdminRecord = createServerFn({ method: 'POST' }).inputValidat
   try { await db.insert(changes).values({ id: crypto.randomUUID(), actorId: identity.id, description: `Deleted ${kind}: ${id}`, createdAt: new Date().toISOString() }) } catch (error) { console.error('Activity log unavailable', error) }
   return { saved: true }
 })
-export const uploadAdminImage = createServerFn({ method: 'POST' }).inputValidator((data: unknown) => data).handler(async ({ data }) => {
+export const uploadAdminImage = createServerFn({ method: 'POST' }).validator((data: unknown) => data).handler(async ({ data }) => {
   const identity = await requireBakeryAdmin()
   if (!(data instanceof FormData)) return { error: 'Choose an image to upload.' }
   const id = String(data.get('id') ?? '')
@@ -100,13 +100,13 @@ export const uploadAdminImage = createServerFn({ method: 'POST' }).inputValidato
     return { url: result.url }
   } catch (error) { console.error('Image upload outcome unconfirmed', error); return { error: 'We could not confirm the image upload. Check the saved upload before trying again.' } }
 })
-export const inspectAdminUpload = createServerFn({ method: 'GET' }).inputValidator((data: { id: string }) => data).handler(async ({ data }) => {
+export const inspectAdminUpload = createServerFn({ method: 'GET' }).validator((data: { id: string }) => data).handler(async ({ data }) => {
   const identity = await requireBakeryAdmin()
   const db = await getDb()
   const row = await db.select({ url: media.url }).from(media).where(and(eq(media.id, data.id), eq(media.actorId, identity.id))).get()
   return { url: row?.url ?? '' }
 })
-export const saveGalleryImage = createServerFn({ method: 'POST' }).inputValidator((data: { value: unknown; create: boolean }) => data).handler(async ({ data }) => {
+export const saveGalleryImage = createServerFn({ method: 'POST' }).validator((data: { value: unknown; create: boolean }) => data).handler(async ({ data }) => {
   const identity = await requireBakeryAdmin()
   const checked = validateInput(gallerySchema.extend({ id: z.string().min(1).max(150) }), data.value)
   if (!checked.ok) return { error: checked.error }
@@ -124,7 +124,7 @@ export const saveGalleryImage = createServerFn({ method: 'POST' }).inputValidato
   try { await db.insert(changes).values({ id: crypto.randomUUID(), actorId: identity.id, description: `Saved gallery image: ${value.title}`, createdAt: new Date().toISOString() }) } catch (error) { console.error('Activity log unavailable', error) }
   return { saved: true }
 })
-export const saveSiteSettings = createServerFn({ method: 'POST' }).inputValidator((data: { value: unknown }) => data).handler(async ({ data }) => {
+export const saveSiteSettings = createServerFn({ method: 'POST' }).validator((data: { value: unknown }) => data).handler(async ({ data }) => {
   const identity = await requireBakeryAdmin()
   const checked = validateInput(settingsSchema, data.value)
   if (!checked.ok) return { error: checked.error }
