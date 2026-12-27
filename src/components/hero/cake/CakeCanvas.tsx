@@ -1,83 +1,81 @@
 import { Canvas } from '@react-three/fiber'
 import { Suspense, useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
-import { CakeScene, type CakeInteraction } from './CakeScene'
+import { CakeScene } from './CakeScene'
 import type { CakeQuality } from './quality'
 
 type Props = {
   quality: CakeQuality
-  progress: { current: number }
-  interaction: { current: CakeInteraction }
-  onFinale: () => void
+  replayToken: number
+  onChapter?: (label: string) => void
+  onComplete?: () => void
   onReady: () => void
 }
 
-export default function CakeCanvas({ quality, progress, interaction, onFinale, onReady }: Props) {
-  const wrap = useRef<HTMLDivElement>(null)
+export default function CakeCanvas({ quality, replayToken, onChapter, onComplete, onReady }: Props) {
+  const wrapRef = useRef<HTMLDivElement>(null)
+  const dragging = useRef(false)
+  const dragOffset = useRef(0)
+  const startX = useRef(0)
+  const startOffset = useRef(0)
   const [active, setActive] = useState(true)
-  const lastX = useRef(0)
 
   useEffect(() => {
-    const node = wrap.current
-    if (!node) return
-    const observer = new IntersectionObserver(([entry]) => {
-      setActive(Boolean(entry?.isIntersecting) && document.visibilityState === 'visible')
-    }, { threshold: 0.08 })
-    observer.observe(node)
+    const el = wrapRef.current
+    if (!el) return
+    const io = new IntersectionObserver(
+      ([entry]) => setActive(Boolean(entry?.isIntersecting) && document.visibilityState === 'visible'),
+      { threshold: 0.05 },
+    )
+    io.observe(el)
     const onVis = () => setActive(document.visibilityState === 'visible')
     document.addEventListener('visibilitychange', onVis)
     return () => {
-      observer.disconnect()
+      io.disconnect()
       document.removeEventListener('visibilitychange', onVis)
     }
   }, [])
 
   return (
     <div
-      ref={wrap}
+      ref={wrapRef}
       className="hero-cinema-canvas"
-      onPointerDown={(event) => {
-        interaction.current.dragging = true
-        lastX.current = event.clientX
-        event.currentTarget.setPointerCapture(event.pointerId)
+      onPointerDown={(e) => {
+        dragging.current = true
+        startX.current = e.clientX
+        startOffset.current = dragOffset.current
       }}
-      onPointerMove={(event) => {
-        if (!interaction.current.dragging) return
-        interaction.current.drag += (event.clientX - lastX.current) * 0.008
-        lastX.current = event.clientX
+      onPointerMove={(e) => {
+        if (!dragging.current) return
+        dragOffset.current = startOffset.current + (e.clientX - startX.current) * 0.0085
       }}
-      onPointerUp={(event) => {
-        interaction.current.dragging = false
-        event.currentTarget.releasePointerCapture(event.pointerId)
-      }}
-      onPointerCancel={() => {
-        interaction.current.dragging = false
-      }}
-      onPointerEnter={() => {
-        interaction.current.hover = 1
-      }}
-      onPointerLeave={() => {
-        interaction.current.hover = 0
-        interaction.current.dragging = false
-      }}
+      onPointerUp={() => { dragging.current = false }}
+      onPointerLeave={() => { dragging.current = false }}
+      onPointerCancel={() => { dragging.current = false }}
     >
       <Canvas
         dpr={quality.dpr}
         shadows={quality.shadows}
         frameloop={active ? 'always' : 'never'}
-        camera={{ position: [0.18, 1.28, 6.7], fov: 30, near: 0.1, far: 40 }}
         gl={{ antialias: !quality.lowPower, alpha: false, powerPreference: 'high-performance' }}
         onCreated={({ gl }) => {
-          gl.setClearColor('#DFA8B9')
+          gl.setClearColor('#FCE8ED')
           gl.toneMapping = THREE.ACESFilmicToneMapping
-          gl.toneMappingExposure = 1.0
+          gl.toneMappingExposure = 1.05
           gl.outputColorSpace = THREE.SRGBColorSpace
           gl.shadowMap.type = THREE.PCFSoftShadowMap
           onReady()
         }}
       >
         <Suspense fallback={null}>
-          <CakeScene quality={quality} progress={progress} interaction={interaction} onFinale={onFinale} />
+          <CakeScene
+            quality={quality}
+            dragging={dragging}
+            dragOffset={dragOffset}
+            replayToken={replayToken}
+            onChapter={onChapter}
+            onComplete={onComplete}
+          />
         </Suspense>
       </Canvas>
     </div>

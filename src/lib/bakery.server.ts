@@ -17,7 +17,12 @@ export async function readSettings(): Promise<Settings> {
   const db = await getDb()
   const rows = await db.select().from(settings)
   const result = { ...defaults }
-  for (const row of rows) if (row.id in result) result[row.id as keyof Settings] = row.value
+  const fallbackKeys = new Set(['whatsapp', 'phone', 'address'])
+  for (const row of rows) {
+    if (row.id in result && (!fallbackKeys.has(row.id) || row.value.trim())) {
+      result[row.id as keyof Settings] = row.value
+    }
+  }
   return result
 }
 export async function readCart(token: string) {
