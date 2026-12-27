@@ -1,7 +1,9 @@
 import { ArrowUpRight } from 'lucide-react'
-import defaultCakesImg from '@/assets/collections/default-cakes.jpg'
-import customizedCakesImg from '@/assets/collections/customized-cakes.jpg'
-import snacksImg from '@/assets/collections/snacks.jpg'
+
+const CDN = 'https://files.monstarx.app/oka9p50oyh/public/images'
+const defaultCakesImg = `${CDN}/white-forest-signature.webp`
+const customizedCakesImg = `${CDN}/birthday-inspiration.webp`
+const snacksImg = `${CDN}/fudge-brownies.webp`
 
 export const collectionCardItems = {
   cakes: {
