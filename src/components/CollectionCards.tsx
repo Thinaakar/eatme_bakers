@@ -7,7 +7,7 @@ export const collectionCardItems = {
   cakes: {
     index: '01',
     label: 'DEFAULT CAKES',
-    meta: 'SIGNATURE MENU',
+    meta: 'SIGNATURE CAKES',
     image: defaultCakesImg,
     alt: 'Rich dark chocolate truffle cake with glossy ganache curls and an ivory cream swirl on a sage ceramic plate',
   },

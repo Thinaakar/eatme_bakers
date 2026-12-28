@@ -26,8 +26,8 @@ function ProductPage() {
   const { product, related } = Route.useLoaderData()
   return (
     <main className="product-page">
-      <Link to="/menu" search={{ kind: product.kind === 'snacks' ? 'snacks' : 'cakes' }} className="text-link mb-8">
-        <ArrowLeft size={14} /> BACK TO THE COLLECTION
+      <Link to={product.kind === 'snacks' ? '/snacks' : '/menu'} className="text-link mb-8">
+        <ArrowLeft size={14} /> BACK TO {product.kind === 'snacks' ? 'SNACKS' : 'DEFAULT CAKES'}
       </Link>
       <ProductDetails key={product.id} product={product} />
       {related.length > 0 && (

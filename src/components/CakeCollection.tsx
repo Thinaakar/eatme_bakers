@@ -11,7 +11,8 @@ type CollectionItem = {
   priceLabel: string
   view:
     | { to: '/product/$slug'; params: { slug: string } }
-    | { to: '/menu'; search: { kind: 'cakes' | 'snacks'; category?: string } }
+    | { to: '/menu'; search?: { category?: string } }
+    | { to: '/snacks'; search?: { category?: string } }
     | { to: '/custom-cakes' }
   order:
     | { to: '/product/$slug'; params: { slug: string } }
@@ -42,7 +43,7 @@ export function CakeCollection() {
       description: 'Soft fruit layers and cream, made for the candles and the photographs.',
       image: strawberry?.image || settings.introImage,
       priceLabel: startingPrice(strawberry),
-      view: strawberry ? { to: '/product/$slug', params: { slug: strawberry.slug } } : { to: '/menu', search: { kind: 'cakes' } },
+      view: strawberry ? { to: '/product/$slug', params: { slug: strawberry.slug } } : { to: '/menu' },
       order: strawberry ? { to: '/product/$slug', params: { slug: strawberry.slug } } : { to: '/contact' },
     },
     {
@@ -50,7 +51,7 @@ export function CakeCollection() {
       description: 'Deep cocoa crumb with a glossy truffle finish.',
       image: chocolate?.image || settings.heroImage,
       priceLabel: startingPrice(chocolate),
-      view: chocolate ? { to: '/product/$slug', params: { slug: chocolate.slug } } : { to: '/menu', search: { kind: 'cakes', category: 'chocolate-base' } },
+      view: chocolate ? { to: '/product/$slug', params: { slug: chocolate.slug } } : { to: '/menu', search: { category: 'chocolate-base' } },
       order: chocolate ? { to: '/product/$slug', params: { slug: chocolate.slug } } : { to: '/contact' },
     },
     {
@@ -58,7 +59,7 @@ export function CakeCollection() {
       description: 'Chocolate sponge, cream, and the classic forest finish.',
       image: blackForest?.image || settings.heroImage,
       priceLabel: startingPrice(blackForest),
-      view: blackForest ? { to: '/product/$slug', params: { slug: blackForest.slug } } : { to: '/menu', search: { kind: 'cakes' } },
+      view: blackForest ? { to: '/product/$slug', params: { slug: blackForest.slug } } : { to: '/menu' },
       order: blackForest ? { to: '/product/$slug', params: { slug: blackForest.slug } } : { to: '/contact' },
     },
     {
@@ -66,7 +67,7 @@ export function CakeCollection() {
       description: 'Vanilla sponge, whipped cream, and white chocolate curls.',
       image: whiteForest?.image || settings.heroImage,
       priceLabel: startingPrice(whiteForest),
-      view: whiteForest ? { to: '/product/$slug', params: { slug: whiteForest.slug } } : { to: '/menu', search: { kind: 'cakes' } },
+      view: whiteForest ? { to: '/product/$slug', params: { slug: whiteForest.slug } } : { to: '/menu' },
       order: whiteForest ? { to: '/product/$slug', params: { slug: whiteForest.slug } } : { to: '/contact' },
     },
     {
@@ -90,7 +91,7 @@ export function CakeCollection() {
       description: 'Small bakery pieces for the everyday table.',
       image: pastry?.image || settings.introImage,
       priceLabel: startingPrice(pastry),
-      view: pastry ? { to: '/product/$slug', params: { slug: pastry.slug } } : { to: '/menu', search: { kind: 'snacks', category: 'dessert' } },
+      view: pastry ? { to: '/product/$slug', params: { slug: pastry.slug } } : { to: '/snacks', search: { category: 'dessert' } },
       order: pastry ? { to: '/product/$slug', params: { slug: pastry.slug } } : { to: '/contact' },
     },
   ]
@@ -103,7 +104,7 @@ export function CakeCollection() {
           <h2>Made for the moment.</h2>
           <p>Signature cakes, celebration designs, and pastries from the EATME BAKERS kitchen.</p>
         </div>
-        <Link to="/menu" className="text-link">VIEW THE FULL MENU <ArrowUpRight size={16} /></Link>
+        <Link to="/menu" className="text-link">VIEW DEFAULT CAKES <ArrowUpRight size={16} /></Link>
       </div>
       <div className="cake-collection-grid">
         {items.map((item) => (

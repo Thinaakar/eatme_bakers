@@ -49,9 +49,9 @@ export function Storefront({ store, children }: { store: Store; children: ReactN
         <nav className="desktop-nav" aria-label="Main navigation">
           <Link to="/" activeProps={{ className: 'nav-active' }}>Home</Link>
           <Link to="/" hash="our-story">Our Story</Link>
-          <Link to="/menu" activeProps={{ className: 'nav-active' }}>Menu</Link>
+          <Link to="/menu" activeProps={{ className: 'nav-active' }}>Default Cakes</Link>
           <Link to="/custom-cakes" activeProps={{ className: 'nav-active' }}>Customized Cakes</Link>
-          <Link to="/menu" search={{ kind: 'snacks' }}>Snacks</Link>
+          <Link to="/snacks" activeProps={{ className: 'nav-active' }}>Snacks</Link>
           <Link to="/contact" activeProps={{ className: 'nav-active' }}>Contact</Link>
         </nav>
         <div className="header-actions">
@@ -71,9 +71,9 @@ export function Storefront({ store, children }: { store: Store; children: ReactN
           <nav aria-label="Mobile navigation">
             <Link to="/">Home</Link>
             <Link to="/" hash="our-story" onClick={() => setMobile(false)}>Our Story</Link>
-            <Link to="/menu">Our Menu</Link>
+            <Link to="/menu">Default Cakes</Link>
             <Link to="/custom-cakes">Customized Cakes</Link>
-            <Link to="/menu" search={{ kind: 'snacks' }} onClick={() => setMobile(false)}>Snacks</Link>
+            <Link to="/snacks" onClick={() => setMobile(false)}>Snacks</Link>
             <Link to="/contact">Contact</Link>
           </nav>
         </Modal>
@@ -99,8 +99,9 @@ export function Storefront({ store, children }: { store: Store; children: ReactN
           </div>
           <div>
             <p className="eyebrow mb-5">EXPLORE</p>
-            <Link to="/menu">Our creations</Link>
+            <Link to="/menu">Default Cakes</Link>
             <Link to="/custom-cakes">Made just for you</Link>
+            <Link to="/snacks">Snacks</Link>
             <Link to="/" hash="our-story">Our story</Link>
           </div>
           <div>

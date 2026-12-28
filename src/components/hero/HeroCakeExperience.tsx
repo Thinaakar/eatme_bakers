@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import { ArrowDown, ArrowUpRight, RotateCcw } from 'lucide-react'
+import { ArrowDown, ArrowUpRight } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import type { ComponentType } from 'react'
 import { useStore } from '@/components/storefront'
@@ -21,7 +21,7 @@ export function HeroCakeExperience() {
   const [ready, setReady] = useState(false)
   const [failed, setFailed] = useState(false)
   const [complete, setComplete] = useState(false)
-  const [replayToken, setReplayToken] = useState(0)
+  const [replayToken] = useState(0)
   const [chapter, setChapter] = useState('THE PLATE')
 
   useEffect(() => {
@@ -59,12 +59,6 @@ export function HeroCakeExperience() {
   const onComplete = useCallback(() => setComplete(true), [])
   const onChapter = useCallback((label: string) => setChapter(label), [])
 
-  const replay = () => {
-    setComplete(false)
-    setChapter('THE PLATE')
-    setReplayToken((n) => n + 1)
-  }
-
   const showCanvas = Boolean(mounted && quality && CanvasView && !failed)
   const showFallback = failed
 
@@ -73,7 +67,6 @@ export function HeroCakeExperience() {
       className={`hero-cinema ${complete ? 'is-finale' : 'is-playing'}`}
       aria-label="Cute 3D white and rose cherry cake"
     >
-      <p className="hero-cinema-ghost" aria-hidden="true">CAKE</p>
       <div className="hero-cinema-stage">
         {showCanvas && quality && CanvasView ? (
           <CanvasView
@@ -104,19 +97,6 @@ export function HeroCakeExperience() {
           <Link to="/menu" className="button">ORDER NOW <ArrowUpRight size={16} /></Link>
           <Link to="/menu" className="button button-outline">EXPLORE OUR CAKES <ArrowUpRight size={16} /></Link>
         </div>
-        {showCanvas && !quality?.reducedMotion && (
-          <div className="hero-cinema-controls">
-            <p className="hero-cinema-hint">Drag to turn the cake</p>
-            <button
-              type="button"
-              onClick={replay}
-              className="text-link text-[9px] gap-2 pb-1"
-              style={{ pointerEvents: 'auto' }}
-            >
-              <RotateCcw size={12} /> WATCH AGAIN
-            </button>
-          </div>
-        )}
       </div>
 
       <div className="hero-cinema-bottom">

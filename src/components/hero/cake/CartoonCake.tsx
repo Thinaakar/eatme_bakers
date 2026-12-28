@@ -539,7 +539,7 @@ export function CartoonCake({ quality, dragging, dragOffset, replayToken, positi
     }
   }, [quality.mobile, radial, tubeSegs])
 
-  // Exact requested palette: Cream #FFF6EA, White choc #F3E2C0, Cherry #8E0F25, Highlight #C41E3A, Stand #FAF8F5
+  // Subtle warm vanilla cream buttercream palette: Cream #EADCC8, Highlight #F7EBDD, White choc #F3E2C0, Cherry #8E0F25, Stand #FAF8F5
   const materials = useMemo(() => ({
     stand: new THREE.MeshPhysicalMaterial({
       color: '#FAF8F5',
@@ -554,38 +554,38 @@ export function CartoonCake({ quality, dragging, dragOffset, replayToken, positi
       metalness: 0,
     }),
     creamFilling: new THREE.MeshPhysicalMaterial({
-      color: '#FFF0DF',
-      roughness: 0.56,
+      color: '#EADCC8',
+      roughness: 0.6,
       metalness: 0,
-      clearcoat: 0.06,
+      clearcoat: 0.05,
       clearcoatRoughness: 0.52,
-      sheen: 0.34,
-      sheenRoughness: 0.65,
-      sheenColor: new THREE.Color('#F4DFC7'),
+      sheen: 0.28,
+      sheenRoughness: 0.64,
+      sheenColor: new THREE.Color('#F7EBDD'),
       normalMap: creamNormalMap,
       normalScale: new THREE.Vector2(0.08, 0.08),
     }),
     cream: new THREE.MeshPhysicalMaterial({
-      color: '#FFF6EA',
-      roughness: 0.72,
-      metalness: 0,
-      clearcoat: 0.04,
-      clearcoatRoughness: 0.6,
-      sheen: 0.22,
-      sheenRoughness: 0.7,
-      sheenColor: new THREE.Color('#FFFBF4'),
-      normalMap: creamNormalMap,
-      normalScale: new THREE.Vector2(0.45, 0.45),
-    }),
-    creamPiped: new THREE.MeshPhysicalMaterial({
-      color: '#FFF6EA',
-      roughness: 0.66,
+      color: '#EADCC8',
+      roughness: 0.68,
       metalness: 0,
       clearcoat: 0.05,
-      clearcoatRoughness: 0.55,
-      sheen: 0.24,
-      sheenRoughness: 0.65,
-      sheenColor: new THREE.Color('#FFFFFF'),
+      clearcoatRoughness: 0.56,
+      sheen: 0.3,
+      sheenRoughness: 0.62,
+      sheenColor: new THREE.Color('#F7EBDD'),
+      normalMap: creamNormalMap,
+      normalScale: new THREE.Vector2(0.42, 0.42),
+    }),
+    creamPiped: new THREE.MeshPhysicalMaterial({
+      color: '#EADCC8',
+      roughness: 0.62,
+      metalness: 0,
+      clearcoat: 0.06,
+      clearcoatRoughness: 0.52,
+      sheen: 0.32,
+      sheenRoughness: 0.6,
+      sheenColor: new THREE.Color('#F7EBDD'),
     }),
     whiteChoc: new THREE.MeshPhysicalMaterial({
       color: '#F3E2C0',

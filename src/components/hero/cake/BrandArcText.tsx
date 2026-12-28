@@ -10,7 +10,7 @@ type Props = {
   offsetX?: number
 }
 
-const BRAND_TEXT = "EATME BAKER'S"
+const BRAND_TEXT = 'EATME BAKERS'
 
 type GlyphAsset = {
   char: string
@@ -54,10 +54,10 @@ const BODY_FRAGMENT_SHADER = /* glsl */ `
     vec4 tex = texture2D(uMap, vUv);
     if (tex.a < 0.01) discard;
 
-    // Very subtle champagne/warm-ivory crown whisper (keeps chocolate-brown #70434B crisp)
+    // Very subtle champagne/warm-ivory crown whisper (keeps dark chocolate #2B170F bold and rich)
     float upperBias = smoothstep(0.35, 0.85, vUv.y);
     vec3 sheenColor = mix(uChampagneColor, uIvoryColor, 0.35);
-    float sheenAmount = clamp(uShimmer * (0.35 + 0.65 * upperBias), 0.0, 0.14);
+    float sheenAmount = clamp(uShimmer * (0.35 + 0.65 * upperBias), 0.0, 0.08);
 
     vec3 col = mix(tex.rgb, sheenColor, sheenAmount);
     float alpha = tex.a * uOpacity;
@@ -90,9 +90,9 @@ function buildFontAtlas(fontLoaded: boolean): FontAtlas {
 
   const fontSize = 180
   const fontFamily = fontLoaded
-    ? '"Fraunces", Georgia, "Times New Roman", serif'
+    ? '"Berkshire Swash", Georgia, "Times New Roman", serif'
     : 'Georgia, "Times New Roman", serif'
-  const fontDecl = `700 ${fontSize}px ${fontFamily}`
+  const fontDecl = `400 ${fontSize}px ${fontFamily}`
 
   const measureCanvas = document.createElement('canvas')
   measureCanvas.width = 64
@@ -100,7 +100,7 @@ function buildFontAtlas(fontLoaded: boolean): FontAtlas {
   const mctx = measureCanvas.getContext('2d')
 
   const chars = Array.from(BRAND_TEXT)
-  const trackingEm = 0.17
+  const trackingEm = 0.13
   const spaceEm = 0.45
 
   const advancesEm: number[] = []
@@ -176,21 +176,21 @@ function buildFontAtlas(fontLoaded: boolean): FontAtlas {
         bctx.textAlign = 'center'
         bctx.textBaseline = 'middle'
 
-        // Elegant premium chocolate-brown (#70434B) editorial fill with delicate tonal richness
+        // Rich dark chocolate-brown (#2B170F) editorial fill with subtle tonal warmth
         const grad = bctx.createLinearGradient(0, baselineCenterY - fontSize * 0.44, 0, baselineCenterY + fontSize * 0.42)
-        grad.addColorStop(0.0, '#85555E') // Soft sunlit cocoa-rose crown
-        grad.addColorStop(0.3, '#764850')
-        grad.addColorStop(0.6, '#70434B') // Exact requested chocolate-brown
-        grad.addColorStop(1.0, '#5E363D') // Grounded serif anchor
+        grad.addColorStop(0.0, '#3F2418') // Subtle warm cocoa crown
+        grad.addColorStop(0.3, '#331C12')
+        grad.addColorStop(0.62, '#2B170F') // Primary brand dark chocolate brown
+        grad.addColorStop(1.0, '#21110B') // Deep grounded serif anchor
 
         bctx.fillStyle = grad
         bctx.fillText(ch, cx, baselineCenterY)
 
-        // Very subtle warm-ivory edge whisper inside the glyph (never thick or washed out)
+        // Delicate warm-ivory edge whisper inside the glyph (never washes out #2B170F)
         bctx.save()
         bctx.globalCompositeOperation = 'source-atop'
-        bctx.strokeStyle = 'rgba(255, 240, 223, 0.32)'
-        bctx.lineWidth = 1.4
+        bctx.strokeStyle = 'rgba(255, 240, 223, 0.22)'
+        bctx.lineWidth = 1.2
         bctx.strokeText(ch, cx, baselineCenterY - 0.8)
         bctx.restore()
       }
@@ -273,6 +273,7 @@ export function BrandArcText({ revealed, reducedMotion, mobile, replayToken, off
   const [fontReady, setFontReady] = useState(false)
 
   const rootGroupRef = useRef<THREE.Group>(null)
+  const letterGroupRefs = useRef<(THREE.Group | null)[]>([])
   const animTimeRef = useRef(0)
   const animationCompletedRef = useRef(false)
 
@@ -286,7 +287,7 @@ export function BrandArcText({ revealed, reducedMotion, mobile, replayToken, off
 
     const loadFont = async () => {
       try {
-        await document.fonts.load('700 180px "Fraunces"')
+        await document.fonts.load('400 180px "Berkshire Swash"')
         await document.fonts.ready
         if (active) setFontReady(true)
       } catch {
@@ -395,11 +396,12 @@ export function BrandArcText({ revealed, reducedMotion, mobile, replayToken, off
   }, [glyphMaterials])
 
   // Precompute each letter's FIXED resting transform along the curve ONCE.
-  // No individual letter rotation, orbit, or recalculation ever happens during animation.
+  // No individual letter rotation, orbit, or horizontal shifting ever happens during animation.
   const fixedGlyphTransforms = useMemo(() => {
-    const centerU = mobile ? 0.485 : 0.48
+    const centerU = mobile ? 0.5 : 0.49
     const pos = new THREE.Vector3()
     const tan = new THREE.Vector3()
+    let visibleIdx = 0
 
     return atlas.glyphs.map((glyph) => {
       if (glyph.isSpace) return null
@@ -412,22 +414,60 @@ export function BrandArcText({ revealed, reducedMotion, mobile, replayToken, off
       const distToCenter = Math.abs(u - centerU)
       const sheen = Math.max(0, 1 - distToCenter / 0.22)
       const smoothSheen = sheen * sheen * (3 - 2 * sheen) * 0.14
+      const orderIdx = visibleIdx++
       return {
         position: [pos.x, pos.y, pos.z] as [number, number, number],
         rotation: new THREE.Euler(0.06, yaw, roll, 'YXZ'),
         shimmer: smoothSheen,
+        orderIdx,
       }
     })
   }, [atlas, curve, curveLength, emScale, mobile])
 
-  const setGroupOpacity = (opacity: number) => {
+  const visibleGlyphCount = useMemo(
+    () => fixedGlyphTransforms.filter(Boolean).length,
+    [fixedGlyphTransforms],
+  )
+
+  const LETTER_STAGGER = 0.085
+  const LETTER_DURATION = 0.62
+  const LIFT_OFFSET = 0.085
+  const totalRevealDuration = Math.max(0, visibleGlyphCount - 1) * LETTER_STAGGER + LETTER_DURATION
+
+  const applyLetterProgress = (elapsed: number, forceFinal = false) => {
+    const root = rootGroupRef.current
+    if (!root) return
+    root.position.set(offsetX, 0, 0)
+    root.rotation.set(0, 0, 0)
+    root.scale.set(1, 1, 1)
+
     for (let i = 0; i < glyphMaterials.length; i++) {
       const entry = glyphMaterials[i]
-      if (!entry) continue
       const tf = fixedGlyphTransforms[i]
-      entry.body.uniforms.uOpacity.value = opacity
-      entry.body.uniforms.uShimmer.value = tf ? tf.shimmer : 0
-      entry.glow.opacity = opacity * 0.72
+      const letterGroup = letterGroupRefs.current[i]
+      if (!entry || !tf) continue
+
+      let eased = 0
+      if (forceFinal) {
+        eased = 1
+      } else if (elapsed > 0) {
+        const start = tf.orderIdx * LETTER_STAGGER
+        const localT = THREE.MathUtils.clamp((elapsed - start) / LETTER_DURATION, 0, 1)
+        // Smooth cinematic cubic ease-out (zero bounce, zero overshoot)
+        eased = 1 - Math.pow(1 - localT, 3)
+      }
+
+      if (letterGroup) {
+        letterGroup.position.set(
+          tf.position[0],
+          tf.position[1] - (1 - eased) * LIFT_OFFSET,
+          tf.position[2],
+        )
+        letterGroup.visible = eased > 0.002
+      }
+      entry.body.uniforms.uOpacity.value = eased
+      entry.body.uniforms.uShimmer.value = tf.shimmer
+      entry.glow.opacity = eased * 0.72
     }
   }
 
@@ -435,10 +475,7 @@ export function BrandArcText({ revealed, reducedMotion, mobile, replayToken, off
     const root = rootGroupRef.current
     if (!root) return
     root.visible = true
-    root.position.set(offsetX, 0, 0)
-    root.rotation.set(0, 0, 0)
-    root.scale.set(1, 1, 1)
-    setGroupOpacity(1)
+    applyLetterProgress(totalRevealDuration, true)
   }
 
   // Start hidden before assembly finishes; if already completed, stay permanently locked at final transform
@@ -450,8 +487,7 @@ export function BrandArcText({ revealed, reducedMotion, mobile, replayToken, off
       animationCompletedRef.current = false
       animTimeRef.current = 0
       root.visible = false
-      root.position.set(offsetX + (mobile ? 0.85 : 1.15), 0, 0)
-      setGroupOpacity(0)
+      applyLetterProgress(0, false)
       return
     }
 
@@ -460,8 +496,7 @@ export function BrandArcText({ revealed, reducedMotion, mobile, replayToken, off
       applyFinalTransform()
     } else {
       root.visible = true
-      root.position.set(offsetX + (mobile ? 0.85 : 1.15), 0, 0)
-      setGroupOpacity(0)
+      applyLetterProgress(0, false)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [revealed, reducedMotion])
@@ -476,47 +511,35 @@ export function BrandArcText({ revealed, reducedMotion, mobile, replayToken, off
     const root = rootGroupRef.current
     if (root) {
       root.visible = false
-      root.position.set(offsetX + (mobile ? 0.85 : 1.15), 0, 0)
     }
-    setGroupOpacity(0)
+    applyLetterProgress(0, false)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [replayToken])
 
   // Keep final state crisp if fonts finish loading or viewport resizes without replaying the entrance
   useEffect(() => {
     if (!revealed) {
-      setGroupOpacity(0)
+      applyLetterProgress(0, false)
       return
     }
     if (animationCompletedRef.current || reducedMotion) {
       applyFinalTransform()
+    } else {
+      applyLetterProgress(animTimeRef.current, false)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [atlas, curve, glyphMaterials, fixedGlyphTransforms, offsetX])
 
-  // One-time rigid RIGHT -> LEFT entrance of the complete brand name;
-  // immediately sets the fixed final position and disables all further updates.
+  // Sequential LEFT -> RIGHT letter-by-letter fade-in + subtle upward rise (plays once, then stops permanently)
   useFrame((_, delta) => {
     if (!revealed || animationCompletedRef.current || reducedMotion) return
     const root = rootGroupRef.current
     if (!root) return
 
-    const duration = 3.8
-    const fadeDuration = 0.75
-    const startShiftX = mobile ? 0.85 : 1.15
+    animTimeRef.current = Math.min(totalRevealDuration, animTimeRef.current + Math.min(delta, 0.05))
+    applyLetterProgress(animTimeRef.current, false)
 
-    animTimeRef.current = Math.min(duration, animTimeRef.current + Math.min(delta, 0.05))
-    const t = animTimeRef.current / duration
-    const eased = 1 - Math.pow(1 - t, 2.6)
-
-    // Rigid horizontal glide from RIGHT -> LEFT (zero letter rotation, zero orbit, zero looping)
-    root.position.set(offsetX + startShiftX * (1 - eased), 0, 0)
-
-    const fadeT = THREE.MathUtils.clamp(animTimeRef.current / fadeDuration, 0, 1)
-    const easedFade = 1 - Math.pow(1 - fadeT, 2)
-    setGroupOpacity(easedFade)
-
-    if (t >= 1) {
+    if (animTimeRef.current >= totalRevealDuration) {
       animationCompletedRef.current = true
       applyFinalTransform()
     }
@@ -538,8 +561,12 @@ export function BrandArcText({ revealed, reducedMotion, mobile, replayToken, off
         return (
           <group
             key={`${glyph.char}-${i}`}
+            ref={(el) => {
+              letterGroupRefs.current[i] = el
+            }}
             position={tf.position}
             rotation={tf.rotation}
+            visible={false}
           >
             {/* Subtle soft champagne / warm-ivory halo */}
             <mesh
