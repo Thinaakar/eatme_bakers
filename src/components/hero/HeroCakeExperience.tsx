@@ -66,7 +66,7 @@ export function HeroCakeExperience() {
   }
 
   const showCanvas = Boolean(mounted && quality && CanvasView && !failed)
-  const showFallback = !showCanvas
+  const showFallback = failed
 
   return (
     <section
@@ -91,12 +91,8 @@ export function HeroCakeExperience() {
               alt="White and pink cherry cake"
               width={900}
               height={900}
-              fetchPriority="high"
             />
           </div>
-        )}
-        {!ready && showCanvas && (
-          <div className="hero-cinema-loading" role="status">Preparing the cake…</div>
         )}
       </div>
 
@@ -109,8 +105,8 @@ export function HeroCakeExperience() {
           <Link to="/menu" className="button button-outline">EXPLORE OUR CAKES <ArrowUpRight size={16} /></Link>
         </div>
         {showCanvas && !quality?.reducedMotion && (
-          <div className="flex flex-wrap items-center gap-4 mt-4">
-            <p className="hero-cinema-hint m-0">Drag to turn the cake</p>
+          <div className="hero-cinema-controls">
+            <p className="hero-cinema-hint">Drag to turn the cake</p>
             <button
               type="button"
               onClick={replay}

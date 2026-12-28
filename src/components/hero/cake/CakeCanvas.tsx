@@ -1,5 +1,5 @@
 import { Canvas } from '@react-three/fiber'
-import { Suspense, useRef } from 'react'
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { CakeScene } from './CakeScene'
 import type { CakeQuality } from './quality'
@@ -17,6 +17,16 @@ export default function CakeCanvas({ quality, replayToken, onChapter, onComplete
   const dragOffset = useRef(0)
   const startX = useRef(0)
   const startOffset = useRef(0)
+  const [brandRevealed, setBrandRevealed] = useState(false)
+
+  useEffect(() => {
+    setBrandRevealed(false)
+  }, [replayToken])
+
+  const handleComplete = useCallback(() => {
+    setBrandRevealed(true)
+    onComplete?.()
+  }, [onComplete])
 
   return (
     <div
@@ -41,16 +51,16 @@ export default function CakeCanvas({ quality, replayToken, onChapter, onComplete
         shadows={quality.shadows}
         frameloop="always"
         camera={{
-          position: [quality.mobile ? 0 : 0.3, quality.mobile ? 2.4 : 2.25, quality.mobile ? 8.2 : 6.45],
+          position: [0, quality.mobile ? 2.55 : 2.38, quality.mobile ? 9.6 : 7.65],
           fov: 32,
           near: 0.1,
           far: 40,
         }}
         gl={{ antialias: !quality.lowPower, alpha: false, powerPreference: 'high-performance' }}
         onCreated={({ gl }) => {
-          gl.setClearColor('#FCE8ED')
+          gl.setClearColor('#F6DADF')
           gl.toneMapping = THREE.ACESFilmicToneMapping
-          gl.toneMappingExposure = 0.92
+          gl.toneMappingExposure = 0.88
           gl.outputColorSpace = THREE.SRGBColorSpace
           gl.shadowMap.type = THREE.PCFSoftShadowMap
           onReady()
@@ -62,8 +72,9 @@ export default function CakeCanvas({ quality, replayToken, onChapter, onComplete
             dragging={dragging}
             dragOffset={dragOffset}
             replayToken={replayToken}
+            brandRevealed={brandRevealed}
             onChapter={onChapter}
-            onComplete={onComplete}
+            onComplete={handleComplete}
           />
         </Suspense>
       </Canvas>
